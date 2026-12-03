@@ -1,0 +1,32 @@
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-card);
+  background: radial-gradient(120% 90% at 50% 100%, var(--deep), var(--tint) 70%);
+  display: grid;
+  place-items: center;
+}
+.frame[data-kind='photo'] img {
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-out);
+}
+.render {
+  width: 74%;
+  height: auto;
+  filter: drop-shadow(0 22px 18px rgb(60 20 20 / 0.22));
+  transition: transform 0.7s var(--ease-squish);
+}
+.frame[data-pint] .render {
+  width: 62%;
+}
+.pintBadge {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--milk);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}

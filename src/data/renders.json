@@ -1,0 +1,58 @@
+{
+  "/renders/cone-double.webp": {
+    "w": 471,
+    "h": 1064
+  },
+  "/renders/ingredient-blueberries.webp": {
+    "w": 553,
+    "h": 450
+  },
+  "/renders/ingredient-chocolate-shards.webp": {
+    "w": 608,
+    "h": 433
+  },
+  "/renders/ingredient-mango.webp": {
+    "w": 421,
+    "h": 359
+  },
+  "/renders/ingredient-pistachios.webp": {
+    "w": 495,
+    "h": 392
+  },
+  "/renders/scoop-blueberry.webp": {
+    "w": 607,
+    "h": 565
+  },
+  "/renders/scoop-caramel.webp": {
+    "w": 611,
+    "h": 559
+  },
+  "/renders/scoop-chocolate.webp": {
+    "w": 607,
+    "h": 564
+  },
+  "/renders/scoop-fig.webp": {
+    "w": 601,
+    "h": 582
+  },
+  "/renders/scoop-mango.webp": {
+    "w": 597,
+    "h": 560
+  },
+  "/renders/scoop-pistachio.webp": {
+    "w": 598,
+    "h": 561
+  },
+  "/renders/scoop-sesame.webp": {
+    "w": 599,
+    "h": 576
+  },
+  "/renders/scoop-strawberry.webp": {
+    "w": 602,
+    "h": 565
+  },
+  "/renders/scoop-vanilla.webp": {
+    "w": 599,
+    "h": 562
+  }
+}

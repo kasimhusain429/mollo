@@ -1,0 +1,123 @@
+.visit {
+  position: relative;
+  z-index: 2;
+  padding: clamp(80px, 12vh, 140px) var(--gutter) 0;
+  background: var(--milk);
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 70px);
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 90px) clamp(24px, 5vw, 80px);
+  border-radius: var(--radius-tub);
+  background:
+    radial-gradient(80% 120% at 0% 0%, #ffd27a 0%, transparent 55%),
+    radial-gradient(90% 100% at 100% 100%, #c9b5f2 0%, transparent 60%),
+    linear-gradient(120deg, #ff9db5, #ffb38a);
+}
+
+.cone {
+  position: absolute;
+  right: clamp(24px, 4vw, 70px);
+  top: clamp(-120px, -9vw, -50px);
+  width: clamp(90px, 11vw, 170px);
+  pointer-events: none;
+}
+.cone img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 30px 30px rgb(80 20 30 / 0.3));
+}
+
+.main {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  align-content: start;
+}
+.title {
+  font-size: var(--fs-3xl);
+  max-width: 9ch;
+}
+.address {
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  line-height: 1.25;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+}
+.status span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cocoa-2);
+}
+.status[data-open='true'] span {
+  background: #2f8f4e;
+  box-shadow: 0 0 0 5px rgb(47 143 78 / 0.2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.side {
+  align-self: end;
+  padding: 26px;
+  border-radius: var(--radius-card);
+  background: rgb(255 248 244 / 0.78);
+}
+.hoursTitle {
+  font-size: var(--fs-lg);
+  margin-bottom: 10px;
+}
+.hours {
+  display: grid;
+  margin: 0 0 14px;
+}
+.hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.hours div[data-today] {
+  background: var(--cocoa);
+  color: var(--milk);
+  font-weight: 650;
+}
+.hours dt {
+  font-weight: 600;
+}
+.small {
+  font-size: var(--fs-sm);
+  color: var(--cocoa-2);
+  margin-top: 6px;
+}
+
+@media (max-width: 860px) {
+  .card {
+    grid-template-columns: 1fr;
+    padding-top: clamp(90px, 20vw, 130px);
+  }
+  .cone {
+    right: 6%;
+    top: -96px;
+    width: 78px;
+  }
+  .title {
+    max-width: 7ch;
+  }
+}

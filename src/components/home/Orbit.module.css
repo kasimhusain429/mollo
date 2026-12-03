@@ -1,0 +1,83 @@
+.orbit {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  background: var(--cocoa);
+  color: var(--milk);
+  padding: clamp(90px, 14vh, 160px) 0 clamp(70px, 10vh, 120px);
+  border-radius: var(--radius-tub) var(--radius-tub) 0 0;
+  margin-top: calc(-1 * var(--radius-tub));
+}
+
+.rings {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: max(1100px, 115vw);
+  translate: -50% -50%;
+  fill: none;
+  stroke: rgb(255 244 239 / 0.12);
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.head {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  text-align: center;
+}
+.title {
+  font-size: var(--fs-4xl);
+  max-width: 10ch;
+}
+.lede {
+  max-width: 46ch;
+  color: rgb(255 244 239 / 0.82);
+}
+
+.stage {
+  position: relative;
+  width: min(1320px, 100%);
+  aspect-ratio: 16 / 10;
+  margin: clamp(30px, 6vh, 70px) auto 0;
+}
+.core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36%;
+  aspect-ratio: 4 / 5;
+  translate: -50% -50%;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6);
+}
+.core img,
+.sat img {
+  object-fit: cover;
+}
+.sat {
+  position: absolute;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  overflow: hidden;
+  rotate: var(--r);
+  box-shadow: 0 24px 40px -20px rgb(0 0 0 / 0.6);
+  will-change: transform;
+}
+
+@media (max-width: 720px) {
+  .stage {
+    aspect-ratio: 3 / 4;
+  }
+  .core {
+    width: 58%;
+  }
+  .sat {
+    width: 24% !important;
+  }
+}

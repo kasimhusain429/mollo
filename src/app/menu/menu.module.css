@@ -1,0 +1,24 @@
+.intro {
+  padding: calc(var(--header-h) + clamp(40px, 8vh, 90px)) 0 clamp(70px, 12vh, 130px);
+}
+.intro :global(.wrap) {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.title {
+  font-size: var(--fs-4xl);
+}
+.lede {
+  font-size: var(--fs-lg);
+  font-weight: 560;
+  max-width: 40ch;
+}
+
+.body {
+  position: relative;
+  background: var(--milk);
+  border-radius: var(--radius-tub) var(--radius-tub) 0 0;
+  margin-top: calc(-1 * var(--radius-tub));
+  padding-top: 18px;
+}

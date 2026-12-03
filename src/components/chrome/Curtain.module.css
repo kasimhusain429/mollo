@@ -1,0 +1,47 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+  visibility: hidden;
+}
+.root[data-active='true'] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--berry);
+  color: var(--milk);
+  display: grid;
+  place-items: center;
+  transform: translateY(-112%);
+  will-change: transform;
+}
+
+.word {
+  font-size: clamp(3rem, 12vw, 9rem);
+}
+
+/* drips hang below the sheet while it falls … */
+.edge {
+  position: absolute;
+  left: 0;
+  top: calc(100% - 1px);
+  width: 100%;
+  height: clamp(60px, 11vw, 160px);
+  fill: var(--berry);
+}
+
+/* … and the same shape, flipped, trails above it as it leaves */
+.top {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: clamp(60px, 11vw, 160px);
+  fill: var(--berry);
+  transform: scaleY(-1);
+}

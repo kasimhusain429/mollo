@@ -1,8 +1,11 @@
-// "en-US" is pinned so server and browser always print identical strings.
-export const money = (n) => `€${Math.round(n).toLocaleString("en-US")}`;
+import { currency } from '@/data/brand';
 
-export const bedsLabel = (b) => (b === 0 ? "Studio" : `${b} bed${b > 1 ? "s" : ""}`);
+const moneyFmt = new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code });
 
-export const bathsLabel = (b) => `${b} bath${b > 1 ? "s" : ""}`;
+export function money(value) {
+  return moneyFmt.format(Math.round(value * 100) / 100);
+}
 
-export const floorLabel = (f) => (f === 0 ? "Ground floor" : `Floor ${f}`);
+export function plural(n, one, many = `${one}s`) {
+  return `${n} ${n === 1 ? one : many}`;
+}

@@ -1,0 +1,71 @@
+.seasonal {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  background: #3b1426;
+  color: #fbe9ef;
+  padding: clamp(100px, 16vh, 180px) 0 clamp(60px, 8vh, 100px);
+  border-radius: var(--radius-tub);
+  margin: 0 clamp(8px, 1vw, 16px);
+}
+
+.figWrap {
+  position: absolute;
+  pointer-events: none;
+}
+.fig {
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: rgb(240 190 210 / 0.35);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.window {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: #f0b9cc;
+}
+.title {
+  font-size: clamp(3rem, 1rem + 7vw, 8.4rem);
+  max-width: 11ch;
+  color: #ffd9e6;
+}
+.desc {
+  max-width: 46ch;
+  color: rgb(251 233 239 / 0.85);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.scoop {
+  width: min(34vw, 460px);
+  margin-top: clamp(10px, 3vh, 40px);
+}
+.scoop img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 40px 40px rgb(0 0 0 / 0.45));
+}
+
+@media (max-width: 720px) {
+  .scoop {
+    width: 70vw;
+  }
+  .figWrap {
+    width: 16vw !important;
+  }
+}

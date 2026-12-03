@@ -1,0 +1,57 @@
+.pair {
+  --fg: var(--milk);
+  --bg: var(--cocoa);
+  display: inline-flex;
+  align-items: stretch;
+  gap: 4px;
+  text-decoration: none;
+  font-weight: 650;
+  font-size: var(--fs-sm);
+}
+.pair[data-tone='light'] {
+  --fg: var(--cocoa);
+  --bg: var(--milk);
+}
+
+.label,
+.circle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.45s var(--ease-squish);
+}
+.label {
+  padding: 0 1.4em;
+}
+.circle {
+  position: relative;
+  justify-content: center;
+  width: 48px;
+  overflow: hidden;
+}
+.a1,
+.a2 {
+  transition: transform 0.45s var(--ease-out);
+}
+.a2 {
+  position: absolute;
+  transform: translateX(-160%);
+}
+
+.pair:hover .circle {
+  transform: translateX(3px) rotate(-8deg);
+  background: var(--berry);
+  color: var(--milk);
+}
+.pair:hover .a1 {
+  transform: translateX(160%);
+}
+.pair:hover .a2 {
+  transform: translateX(0);
+}
+.pair:active .label {
+  transform: scale(0.97);
+}

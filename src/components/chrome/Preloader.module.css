@@ -1,0 +1,44 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: grid;
+  place-items: center;
+  background: var(--berry);
+  color: var(--milk);
+  will-change: transform;
+}
+.root[data-done='true'],
+:global(html[data-seen='1']) .root {
+  display: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 28px);
+}
+
+.word {
+  font-size: clamp(2.4rem, 7vw, 6rem);
+}
+
+.scoop {
+  display: block;
+  width: clamp(72px, 9vw, 140px);
+  transform-origin: 50% 100%;
+}
+.scoop img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 18px 18px rgb(80 0 20 / 0.25));
+}
+
+.edge {
+  position: absolute;
+  left: 0;
+  top: calc(100% - 1px);
+  width: 100%;
+  height: clamp(60px, 11vw, 160px);
+  fill: var(--berry);
+}

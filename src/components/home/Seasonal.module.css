@@ -66,6 +66,9 @@
     width: 70vw;
   }
   .figWrap {
-    width: 16vw !important;
+    width: 14vw !important;
+  }
+  .figWrap:nth-child(5) {
+    display: none;
   }
 }

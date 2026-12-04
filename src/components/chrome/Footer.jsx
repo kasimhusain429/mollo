@@ -38,7 +38,7 @@ export default function Footer() {
             ease: 'elastic.out(1, 0.45)',
             duration: 1.4,
             stagger: 0.07,
-            scrollTrigger: { trigger: root.current, start: 'top 70%' },
+            scrollTrigger: { trigger: root.current, start: 'top 85%' },
           },
         );
       });

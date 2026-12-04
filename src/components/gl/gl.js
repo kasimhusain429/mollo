@@ -1,5 +1,13 @@
 /** Minimal WebGL helpers — enough for full-screen shader passes, no framework. */
 
+export const FRAGMENT_PRECISION = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+`;
+
 export const FULLSCREEN_VS = `
 attribute vec2 aPos;
 varying vec2 vUv;
@@ -65,11 +73,19 @@ function compile(gl, type, src) {
 }
 
 export function createProgram(gl, vs, fs) {
+  const vShader = compile(gl, gl.VERTEX_SHADER, vs);
+  const fShader = compile(gl, gl.FRAGMENT_SHADER, fs);
   const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, vs));
-  gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, fs));
+  gl.attachShader(prog, vShader);
+  gl.attachShader(prog, fShader);
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(`Program link failed: ${gl.getProgramInfoLog(prog)}`);
+  gl.deleteShader(vShader);
+  gl.deleteShader(fShader);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(prog);
+    gl.deleteProgram(prog);
+    throw new Error(`Program link failed: ${log}`);
+  }
   gl.useProgram(prog);
   // one oversized triangle covers the viewport
   const buf = gl.createBuffer();

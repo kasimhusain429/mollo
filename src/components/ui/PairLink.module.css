@@ -41,16 +41,23 @@
   transform: translateX(-160%);
 }
 
-.pair:hover .circle {
-  transform: translateX(3px) rotate(-8deg);
+@media (hover: hover) {
+  .pair:hover .circle {
+    transform: translateX(3px) rotate(-8deg);
+    background: var(--berry);
+    color: var(--milk);
+  }
+  .pair:hover .a1 {
+    transform: translateX(160%);
+  }
+  .pair:hover .a2 {
+    transform: translateX(0);
+  }
+}
+.pair:active .circle {
+  transform: scale(0.94);
   background: var(--berry);
   color: var(--milk);
-}
-.pair:hover .a1 {
-  transform: translateX(160%);
-}
-.pair:hover .a2 {
-  transform: translateX(0);
 }
 .pair:active .label {
   transform: scale(0.97);

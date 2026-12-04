@@ -194,6 +194,10 @@
   }
   .search input {
     width: 100%;
+    font-size: max(1rem, var(--fs-sm));
+  }
+  .sort select {
+    font-size: max(1rem, var(--fs-sm));
   }
   .group {
     grid-template-columns: 1fr;

@@ -25,12 +25,17 @@ export default function Moments() {
         cards.forEach((card, i) => {
           const next = cards[i + 1];
           if (!next) return;
+          const st = { trigger: next, start: 'top bottom', end: 'top 20%', scrub: true };
           gsap.to(card.querySelector('[data-inner]'), {
             scale: 0.9,
-            filter: 'brightness(0.55)',
             rotate: i % 2 ? 1.5 : -1.5,
             ease: 'none',
-            scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 20%', scrub: true },
+            scrollTrigger: st,
+          });
+          gsap.to(card.querySelector('[data-scrim]'), {
+            opacity: 0.48,
+            ease: 'none',
+            scrollTrigger: st,
           });
         });
         gsap.utils.toArray('[data-moment-img]').forEach((img) => {
@@ -54,6 +59,7 @@ export default function Moments() {
             <div className={styles.img} data-moment-img>
               <Image src={photos[m.photo].src} alt={photos[m.photo].alt} fill sizes="(max-width: 1480px) 92vw, 1360px" />
             </div>
+            <div className={styles.scrim} data-scrim aria-hidden="true" />
             <div className={styles.text}>
               <h3 className={`${styles.title} condensed`}>{m.title}</h3>
               <p>{m.line}</p>

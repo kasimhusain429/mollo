@@ -16,16 +16,18 @@
 .row {
   display: flex;
   align-items: center;
-  gap: clamp(10px, 2vw, 28px);
+  justify-content: center;
+  padding-inline: var(--gutter);
+  gap: clamp(8px, 2vw, 28px);
 }
 
 .word {
-  font-size: clamp(2.4rem, 7vw, 6rem);
+  font-size: clamp(1.75rem, 7.5vw, 6rem);
 }
 
 .scoop {
   display: block;
-  width: clamp(72px, 9vw, 140px);
+  width: clamp(54px, 13vw, 140px);
   transform-origin: 50% 100%;
 }
 .scoop img {

@@ -27,14 +27,14 @@ export default function CartDrawer() {
     if (open) {
       wasOpen.current = true;
       returnFocus.current = document.activeElement;
-      stop();
+      stop('cart-drawer');
       if (!prefersReducedMotion()) {
         gsap.fromTo(panel, { xPercent: 104 }, { xPercent: 0, duration: 0.7, ease: 'power4.out' });
       }
       requestAnimationFrame(() => closeRef.current?.focus());
     } else if (wasOpen.current) {
       wasOpen.current = false;
-      start();
+      start('cart-drawer');
       // slide out, then hand the closed position back to the stylesheet
       const reset = () => gsap.set(panel, { clearProps: 'transform' });
       if (prefersReducedMotion()) reset();
@@ -60,7 +60,10 @@ export default function CartDrawer() {
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      start('cart-drawer');
+    };
   }, [open, setOpen, stop, start]);
 
   return (

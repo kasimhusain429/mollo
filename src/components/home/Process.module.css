@@ -45,6 +45,10 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
+.mobileSvg,
+.mobileLine {
+  display: none;
+}
 
 .steps {
   list-style: none;
@@ -61,6 +65,8 @@
   text-align: center;
 }
 .icon {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 84px;
@@ -113,12 +119,37 @@
   .svg {
     display: none;
   }
+  .mobileSvg {
+    display: block;
+    position: absolute;
+    left: 30px;
+    top: 42px;
+    width: 24px;
+    height: calc(100% - 84px);
+    fill: none;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .mobileLine {
+    display: block;
+    position: absolute;
+    left: 41px;
+    top: 42px;
+    bottom: 42px;
+    width: 2.5px;
+    border-radius: 999px;
+    background: var(--cone);
+    transform-origin: 50% 0%;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+  }
   .steps {
+    position: relative;
     display: grid;
     gap: 26px;
-    border-left: 2px solid var(--cone);
-    margin-left: 42px;
-    padding: 10px 0;
+    margin-left: 0;
+    padding: 0;
   }
   .step,
   .step[data-up='true'] {
@@ -131,7 +162,7 @@
     justify-items: start;
     align-items: center;
     text-align: left;
-    margin-left: -43px;
+    margin-left: 0;
   }
   .step[data-up='true'] .stepText {
     order: 0;

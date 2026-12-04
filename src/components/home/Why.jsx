@@ -75,11 +75,20 @@ export default function Why() {
       });
       mm.add('(max-width: 860px) and (prefers-reduced-motion: no-preference)', () => {
         gsap.utils.toArray('[data-why]').forEach((card) => {
+          const st = { trigger: card, start: 'top bottom', end: 'top 50%', scrub: true };
           gsap.fromTo(
             card,
             { rotate: Number(card.dataset.tilt) * 2.5, y: 60 },
-            { rotate: Number(card.dataset.tilt) * 0.6, y: 0, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 60%', scrub: true } },
+            { rotate: Number(card.dataset.tilt) * 0.6, y: 0, ease: 'none', scrollTrigger: st },
           );
+          const ingredient = card.querySelector('[data-ingredient]');
+          if (ingredient) {
+            gsap.fromTo(
+              ingredient,
+              { rotate: -22, yPercent: 22 },
+              { rotate: 10, yPercent: -16, ease: 'none', scrollTrigger: st },
+            );
+          }
         });
       });
       return () => mm.revert();

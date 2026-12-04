@@ -26,12 +26,15 @@ export default function FlavourStudio() {
   const stRef = useRef(null);
   const activeRef = useRef(-1);
   const prevRef = useRef(-1);
+  const hasMounted = useRef(false);
+  const touchStart = useRef(null);
   const [active, setActive] = useState(-1);
   const { add } = useCart();
   const { lenis } = useScroll();
 
   useGSAP(
     () => {
+      const mm = gsap.matchMedia();
       const st = ScrollTrigger.create({
         trigger: root.current,
         start: 'top top',
@@ -51,13 +54,29 @@ export default function FlavourStudio() {
       });
       stRef.current = st;
 
-      // the intro row bobs gently, out of step
-      if (!prefersReducedMotion()) {
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // reveal the intro line-up when the section first enters view
+        gsap.fromTo(
+          '[data-intro-scoop]',
+          { yPercent: 40, autoAlpha: 0 },
+          {
+            yPercent: 0,
+            autoAlpha: 1,
+            stagger: 0.04,
+            duration: 0.7,
+            scrollTrigger: { trigger: root.current, start: 'top 75%', once: true },
+          },
+        );
+        // the intro row bobs gently, out of step
         gsap.utils.toArray('[data-bob]').forEach((el, i) => {
           gsap.to(el, { y: -14, rotate: i % 2 ? 4 : -4, duration: 1.6 + (i % 3) * 0.3, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: i * 0.12 });
         });
-      }
-      return () => st.kill();
+      });
+
+      return () => {
+        st.kill();
+        mm.revert();
+      };
     },
     { scope: root },
   );
@@ -67,8 +86,14 @@ export default function FlavourStudio() {
     const el = root.current;
     if (!el) return;
     setField(active < 0 ? restingField : flavours[active].field);
+    if (!hasMounted.current) {
+      hasMounted.current = true;
+      return;
+    }
     if (prefersReducedMotion()) return;
     if (active < 0) {
+      prevRef.current = -1;
+      el.querySelectorAll('[data-scoop]').forEach((s) => gsap.set(s, { autoAlpha: 0 }));
       gsap.fromTo('[data-intro-scoop]', { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, stagger: 0.04, duration: 0.7, overwrite: true });
       return;
     }
@@ -102,6 +127,24 @@ export default function FlavourStudio() {
     const y = st.start + ((i + 1 + 0.5) / (N + 1)) * (st.end - st.start);
     if (lenis) lenis.scrollTo(y, { duration: 1.1 });
     else window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  };
+
+  const onTouchStart = (e) => {
+    const t = e.touches?.[0];
+    if (t) touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || active < 0) return;
+    const t = e.changedTouches?.[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      const next = dx < 0 ? Math.min(N - 1, active + 1) : Math.max(0, active - 1);
+      if (next !== active) jump(next);
+    }
   };
 
   const ink = active >= 0 ? flavours[active].ink : 'var(--cocoa)';
@@ -138,7 +181,7 @@ export default function FlavourStudio() {
         </div>
 
         {/* one screen per flavour */}
-        <div className={styles.stage} data-state={active >= 0 ? 'on' : 'off'}>
+        <div className={styles.stage} data-state={active >= 0 ? 'on' : 'off'} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           <div className={styles.copyWrap}>
             {flavours.map((f, i) => {
               const product = productById[`scoop-${f.id}`];
@@ -151,8 +194,8 @@ export default function FlavourStudio() {
                       if (last && (last + ' ' + w).length <= 11) lines[lines.length - 1] = `${last} ${w}`;
                       else lines.push(w);
                       return lines;
-                    }, []).map((line) => (
-                      <span key={line} className={styles.mask}>
+                    }, []).map((line, li) => (
+                      <span key={`${line}-${li}`} className={styles.mask}>
                         <span data-line>{line}</span>
                       </span>
                     ))}

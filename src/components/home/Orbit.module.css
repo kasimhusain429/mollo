@@ -71,6 +71,10 @@
 }
 
 @media (max-width: 720px) {
+  .rings {
+    width: 170vw;
+    top: 66%;
+  }
   .stage {
     aspect-ratio: 3 / 4;
   }

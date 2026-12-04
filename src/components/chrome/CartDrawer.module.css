@@ -148,7 +148,7 @@
 .foot {
   display: grid;
   gap: 10px;
-  padding: 18px 26px 26px;
+  padding: 18px 26px calc(24px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
   background: var(--milk-2);
 }

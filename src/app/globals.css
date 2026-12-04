@@ -250,12 +250,18 @@ ol[role='list'] {
   z-index: -1;
   transition: bottom 0.55s var(--ease-out), border-radius 0.55s var(--ease-out);
 }
-.btn:hover::before {
-  bottom: -10%;
-  border-radius: 40% 40% 0 0;
+@media (hover: hover) {
+  .btn:hover::before {
+    bottom: -10%;
+    border-radius: 40% 40% 0 0;
+  }
 }
 .btn:active {
   transform: scale(0.96);
+}
+.btn:active::before {
+  bottom: -10%;
+  border-radius: 40% 40% 0 0;
 }
 .btn[disabled] {
   opacity: 0.45;

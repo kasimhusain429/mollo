@@ -14,7 +14,11 @@
 }
 .floater {
   position: absolute;
+  width: var(--s);
   will-change: transform;
+}
+.floater[data-blur] {
+  filter: blur(3px);
 }
 .floater img {
   width: 100%;
@@ -110,6 +114,16 @@
   margin-top: 8px;
 }
 
+@media (max-width: 720px) {
+  .floater {
+    width: clamp(34px, calc(var(--s) * 2), 74px);
+  }
+  .floater[data-blur] {
+    filter: none;
+    opacity: 0.4 !important;
+  }
+}
+
 @media (max-width: 600px) {
   .result {
     grid-template-columns: 1fr;
@@ -121,5 +135,8 @@
   }
   .resultText {
     justify-items: center;
+  }
+  .resultActions {
+    justify-content: center;
   }
 }

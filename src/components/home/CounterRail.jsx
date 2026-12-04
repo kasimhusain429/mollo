@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { gsap, useGSAP } from '@/lib/gsap';
 import { products, categories } from '@/data/menu';
 import { defaultOptions, fromPrice } from '@/lib/pricing';
 import { money } from '@/lib/format';
@@ -24,10 +25,33 @@ const catLabel = Object.fromEntries(categories.map((c) => [c.id, c.label]));
 
 /** Bestsellers on a draggable rail, each one a tap away from the bag. */
 export default function CounterRail() {
+  const root = useRef(null);
   const rail = useRef(null);
   const drag = useRef(null);
   const { add } = useCart();
   const items = PICKS.map((id) => products.find((p) => p.id === id)).filter(Boolean);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          '[data-rail-card]',
+          { y: 28, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            stagger: 0.06,
+            duration: 0.7,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: root.current, start: 'top 80%', once: true },
+          },
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
 
   const step = (dir) => {
     const el = rail.current;
@@ -60,7 +84,7 @@ export default function CounterRail() {
   };
 
   return (
-    <section className={styles.counter} aria-labelledby="counter-title">
+    <section ref={root} className={styles.counter} aria-labelledby="counter-title">
       <div className={styles.intro}>
         <h2 id="counter-title" className={`${styles.title} display`}>
           On the counter today
@@ -90,7 +114,7 @@ export default function CounterRail() {
         {items.map((p) => {
           const needsChoice = Boolean(p.pick) || p.leadTimeHours;
           return (
-            <li key={p.id} className={styles.card}>
+            <li key={p.id} className={styles.card} data-rail-card>
               <TLink href={`/menu?item=${p.id}`} className={styles.media} draggable={false}>
                 <ProductImage product={p} sizes="(max-width: 720px) 70vw, 22vw" />
               </TLink>

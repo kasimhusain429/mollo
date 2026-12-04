@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { FULLSCREEN_VS, NOISE_GLSL, createGL, createProgram, prefersReducedMotion, qualityTier } from './gl';
+import { FRAGMENT_PRECISION, FULLSCREEN_VS, NOISE_GLSL, createGL, createProgram, prefersReducedMotion, qualityTier } from './gl';
 import { hexToRgb } from '@/lib/field';
 import styles from './MeltWordmark.module.css';
 
-const SMEAR_TAPS = 14;
+const SMEAR_TAPS = 18;
 
 const FRAG = `
 #ifdef GL_OES_standard_derivatives
 #extension GL_OES_standard_derivatives : enable
 #endif
-precision highp float;
+${FRAGMENT_PRECISION}
 varying vec2 vUv;
 uniform sampler2D uText;
 uniform vec2 uRes;
@@ -99,30 +99,36 @@ export default function MeltWordmark({ text = 'mollo', ink = '#2b1510', shine = 
     const heading = headingRef.current;
     const gl = createGL(canvas, { alpha: true });
     if (!gl) return undefined;
-    gl.getExtension('OES_standard_derivatives');
 
     let prog;
-    try {
+    let u;
+    let tex;
+    const initGL = () => {
+      gl.getExtension('OES_standard_derivatives');
       prog = createProgram(gl, FULLSCREEN_VS, FRAG);
+      u = prog.uniforms;
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    };
+
+    try {
+      initGL();
     } catch (err) {
       console.warn('[MeltWordmark] shader unavailable, keeping the HTML heading', err);
       return undefined;
     }
-    const { uniforms: u } = prog;
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
     const reduced = prefersReducedMotion();
     const tier = qualityTier();
-    const dprCap = tier === 0 ? 1.25 : 1.75;
+    const dprCap = tier === 0 ? 1.5 : 1.75;
     const off = document.createElement('canvas');
     const ctx = off.getContext('2d');
     const state = motion?.current ?? { melt: 0, fill: 1 };
@@ -131,16 +137,19 @@ export default function MeltWordmark({ text = 'mollo', ink = '#2b1510', shine = 
     let heatTarget = 0;
     let blurPx = 6;
     let visible = true;
+    let contextLost = false;
     let raf = 0;
     let last = performance.now();
     let time = 0;
     let disposed = false;
 
-    const ink = hexToRgb(inkRef.current);
+    const inkRgb = hexToRgb(inkRef.current);
     const shineRgb = hexToRgb(shineRef.current);
 
     function drawText() {
+      if (contextLost) return;
       const rect = wrap.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) return;
       const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       const w = Math.max(2, Math.round(rect.width * dpr));
       const h = Math.max(2, Math.round(rect.height * dpr));
@@ -155,6 +164,7 @@ export default function MeltWordmark({ text = 'mollo', ink = '#2b1510', shine = 
       let size = h;
       ctx.font = `900 ${size}px ${family}`;
       const measured = ctx.measureText(text).width;
+      if (!measured) return;
       size = Math.min(size * ((w * 0.97) / measured), h * 0.86);
       ctx.font = `900 ${size}px ${family}`;
       const m = ctx.measureText(text);
@@ -186,9 +196,9 @@ export default function MeltWordmark({ text = 'mollo', ink = '#2b1510', shine = 
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (!visible || document.hidden) return;
+      if (contextLost || !visible || document.hidden) return;
       if (!reduced) time += dt;
-      heat += (heatTarget - heat) * (1 - Math.exp(-dt * (heatTarget > heat ? 1.6 : 0.8)));
+      heat += (heatTarget - heat) * (1 - Math.exp(-dt * (heatTarget > heat ? 1.8 : 0.9)));
       mouse.x += (mouse.tx - mouse.x) * (1 - Math.exp(-dt * 4));
 
       gl.clearColor(0, 0, 0, 0);
@@ -199,21 +209,48 @@ export default function MeltWordmark({ text = 'mollo', ink = '#2b1510', shine = 
       gl.uniform1f(u.uFill, reduced ? 1 : state.fill);
       gl.uniform1f(u.uHeat, reduced ? 0 : heat);
       gl.uniform2f(u.uMouse, mouse.x, 0.5);
-      gl.uniform3fv(u.uInk, ink);
+      gl.uniform3fv(u.uInk, inkRgb);
       gl.uniform3fv(u.uShine, shineRgb);
       gl.uniform1f(u.uBlur, blurPx);
       gl.uniform1i(u.uText, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    const onMove = (e) => {
+    const updateHeat = (clientX, clientY) => {
       const r = canvas.getBoundingClientRect();
-      mouse.tx = (e.clientX - r.left) / r.width;
-      const inside = e.clientY >= r.top && e.clientY <= r.bottom && mouse.tx >= 0 && mouse.tx <= 1;
+      if (!r.width) return;
+      const nx = (clientX - r.left) / r.width;
+      mouse.tx = Math.min(1, Math.max(0, nx));
+      const inside = clientY >= r.top && clientY <= r.bottom && nx >= 0 && nx <= 1;
       heatTarget = inside ? 1 : 0;
+    };
+
+    const onMove = (e) => updateHeat(e.clientX, e.clientY);
+    const onTouchMove = (e) => {
+      const t = e.touches?.[0];
+      if (t) updateHeat(t.clientX, t.clientY);
+    };
+    const onPointerUp = (e) => {
+      if (e.pointerType !== 'mouse') heatTarget = 0;
     };
     const onLeave = () => {
       heatTarget = 0;
+    };
+
+    const onContextLost = (e) => {
+      e.preventDefault();
+      contextLost = true;
+      delete wrap.dataset.ready;
+    };
+    const onContextRestored = () => {
+      try {
+        initGL();
+        contextLost = false;
+        drawText();
+        wrap.dataset.ready = 'true';
+      } catch {
+        delete wrap.dataset.ready;
+      }
     };
 
     const io = new IntersectionObserver(([en]) => {
@@ -236,12 +273,19 @@ export default function MeltWordmark({ text = 'mollo', ink = '#2b1510', shine = 
       if (disposed) return;
       drawText();
       ro.observe(wrap);
-      wrap.dataset.ready = 'true';
+      if (!contextLost) wrap.dataset.ready = 'true';
       raf = requestAnimationFrame(frame);
     });
 
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onMove, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerUp, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onLeave, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
 
     return () => {
       disposed = true;
@@ -250,8 +294,15 @@ export default function MeltWordmark({ text = 'mollo', ink = '#2b1510', shine = 
       io.disconnect();
       ro.disconnect();
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onLeave);
       document.documentElement.removeEventListener('pointerleave', onLeave);
-      gl.deleteTexture(tex);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      if (tex) gl.deleteTexture(tex);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
     // text/ink are fixed for the life of the hero; colours are read through refs

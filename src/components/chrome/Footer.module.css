@@ -72,9 +72,12 @@
 }
 .notice {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   max-width: 60ch;
+}
+.notice :global(.sample-tag) {
+  flex-shrink: 0;
 }
 
 @media (max-width: 720px) {

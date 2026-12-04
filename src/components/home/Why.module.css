@@ -84,3 +84,10 @@
     min-height: 260px;
   }
 }
+@media (max-width: 440px) {
+  .ingredient {
+    right: -10px;
+    top: -28px;
+    width: 42%;
+  }
+}

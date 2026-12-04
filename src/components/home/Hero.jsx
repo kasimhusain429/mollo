@@ -60,22 +60,44 @@ export default function Hero() {
 
         // scroll: the word melts, the scoops drift up and apart
         const scrub = gsap.timeline({
-          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.7 },
+          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.7, invalidateOnRefresh: true },
         });
         scrub.to(motion.current, { melt: 1, ease: 'none' }, 0);
+        const sideFor = (el) => (el.offsetLeft + el.offsetWidth / 2 < window.innerWidth / 2 ? -1 : 1);
         pieces.forEach((el) => {
           const d = Number(el.dataset.depth);
-          const r = el.getBoundingClientRect();
-          const side = r.left + r.width / 2 < window.innerWidth / 2 ? -1 : 1;
           scrub.to(
             el.querySelector('[data-float]'),
-            { yPercent: -60 * Math.abs(d) - 20, xPercent: side * 30 * Math.abs(d), rotate: side * 18 * d, ease: 'none' },
+            {
+              yPercent: -60 * Math.abs(d) - 20,
+              xPercent: () => sideFor(el) * 30 * Math.abs(d),
+              rotate: () => sideFor(el) * 18 * d,
+              ease: 'none',
+            },
             0,
           );
         });
-        scrub.to('[data-reveal]', { y: -40, autoAlpha: 0, ease: 'none' }, 0.55);
+        scrub.fromTo('[data-bottom]', { y: 0, autoAlpha: 1 }, { y: -40, autoAlpha: 0, ease: 'none' }, 0.55);
 
-        // cursor parallax, one quickTo per piece
+        // gentle ambient float on touch screens where hover parallax isn't active
+        const coarse = window.matchMedia('(pointer: coarse)').matches;
+        if (coarse) {
+          pieces.forEach((el, i) => {
+            const idle = el.querySelector('[data-idle]');
+            if (!idle) return;
+            gsap.to(idle, {
+              y: i % 2 ? -7 : 7,
+              rotate: i % 2 ? 2.5 : -2.5,
+              duration: 2.4 + (i % 3) * 0.45,
+              yoyo: true,
+              repeat: -1,
+              ease: 'sine.inOut',
+              delay: i * 0.18,
+            });
+          });
+        }
+
+        // cursor & touch-drag parallax, one quickTo per piece
         const movers = pieces.map((el) => {
           const tilt = el.querySelector('[data-tilt]');
           return {
@@ -92,11 +114,25 @@ export default function Hero() {
             m.y(ny * 26 * m.d);
           });
         };
+        const onUp = (e) => {
+          if (e.pointerType !== 'mouse') {
+            movers.forEach((m) => {
+              m.x(0);
+              m.y(0);
+            });
+          }
+        };
         window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('pointerdown', onMove, { passive: true });
+        window.addEventListener('pointerup', onUp, { passive: true });
+        window.addEventListener('pointercancel', onUp, { passive: true });
 
         return () => {
           off();
           window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerdown', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
         };
       });
 
@@ -119,13 +155,15 @@ export default function Hero() {
             >
               <div data-float className={styles.float}>
                 <div data-tilt>
-                  <Render
-                    src={p.src}
-                    alt={p.alt}
-                    priority={i > 1}
-                    sizes="(max-width: 720px) 34vw, 20vw"
-                    className={styles.img}
-                  />
+                  <div data-idle>
+                    <Render
+                      src={p.src}
+                      alt={p.alt}
+                      priority={i > 1}
+                      sizes="(max-width: 720px) 34vw, 20vw"
+                      className={styles.img}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -133,7 +171,7 @@ export default function Hero() {
           <MeltWordmark motion={motion} className={styles.word} />
         </div>
 
-        <div className={`wrap ${styles.bottom}`}>
+        <div className={`wrap ${styles.bottom}`} data-bottom>
           <p className={styles.tagline} data-reveal>
             Slow-churned every morning from real fruit and whole milk, then scooped by hand until late.
           </p>

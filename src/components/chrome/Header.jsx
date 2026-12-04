@@ -50,7 +50,7 @@ export default function Header() {
   // hide on the way down, return on the way up
   useEffect(() => {
     let lastY = window.scrollY;
-    const onScroll = () => {
+    const sync = () => {
       const y = window.scrollY;
       setSolid(y > 40);
       // whichever section sits under the header decides whether it goes light-on-dark
@@ -59,10 +59,14 @@ export default function Header() {
       if (Math.abs(y - lastY) > 6) setHidden(y > lastY && y > 320);
       lastY = y;
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [lenis]);
+    sync();
+    const id = requestAnimationFrame(sync);
+    window.addEventListener('scroll', sync, { passive: true });
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener('scroll', sync);
+    };
+  }, [lenis, pathname]);
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
@@ -78,18 +82,19 @@ export default function Header() {
     const el = overlayRef.current;
     if (!el) return undefined;
     if (menuOpen) {
-      stop();
-      document.body.style.overflow = 'hidden';
+      stop('mobile-menu');
       if (!prefersReducedMotion()) {
         gsap.fromTo(el.querySelectorAll('[data-item]'), { yPercent: 110 }, { yPercent: 0, stagger: 0.06, duration: 0.8, ease: 'power4.out' });
       }
     } else {
-      start();
-      document.body.style.overflow = '';
+      start('mobile-menu');
     }
     const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      start('mobile-menu');
+    };
   }, [menuOpen, stop, start]);
 
   return (

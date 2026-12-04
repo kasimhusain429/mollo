@@ -53,28 +53,63 @@ export default function Providers({ children }) {
     [lenis],
   );
 
+  const locks = useRef(new Set());
+  const syncLocks = useCallback(() => {
+    const locked = locks.current.size > 0;
+    if (locked) {
+      lenis?.stop();
+      document.body.style.overflow = 'hidden';
+    } else {
+      lenis?.start();
+      document.body.style.overflow = '';
+    }
+  }, [lenis]);
+
+  useEffect(() => {
+    syncLocks();
+  }, [syncLocks]);
+
   const scroll = useMemo(
     () => ({
       lenis,
       scrollTo,
-      stop: () => lenis?.stop(),
-      start: () => lenis?.start(),
+      stop: (id = 'default') => {
+        locks.current.add(id);
+        syncLocks();
+      },
+      start: (id = 'default') => {
+        locks.current.delete(id);
+        syncLocks();
+      },
     }),
-    [lenis, scrollTo],
+    [lenis, scrollTo, syncLocks],
   );
 
   // page transitions: cover with the curtain, swap the route, then lift it
   const navigate = useCallback(
     async (href) => {
-      const [path, hash] = href.split('#');
-      if (path === pathname || (path === '' && hash)) {
+      const [pathPart, hash] = href.split('#');
+      const cleanPath = pathPart.split('?')[0] || pathname;
+      if (cleanPath === pathname) {
+        if (pathPart !== pathname && pathPart.includes('?')) {
+          router.push(href, { scroll: false });
+          return;
+        }
         if (hash) scrollTo(`#${hash}`);
+        else scrollTo(0);
         return;
       }
       if (pending.current) return;
       pending.current = href;
       await curtainRef.current?.cover();
       router.push(href);
+      // safety fallback in case a redirect lands back on the same pathname
+      window.setTimeout(() => {
+        if (pending.current === href) {
+          pending.current = null;
+          curtainRef.current?.reveal();
+        }
+      }, 2500);
     },
     [pathname, router, scrollTo],
   );

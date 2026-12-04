@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap';
 import { products, productById, categories } from '@/data/menu';
 import { fromPrice } from '@/lib/pricing';
 import { money } from '@/lib/format';
@@ -30,10 +31,16 @@ export default function MenuBrowser() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const [cat, setCat] = useState(params.get('category') || 'all');
+  const resultsRef = useRef(null);
+  const urlCat = params.get('category') || 'all';
+  const [cat, setCat] = useState(urlCat);
   const [query, setQuery] = useState('');
   const [diets, setDiets] = useState([]);
   const [sort, setSort] = useState('featured');
+
+  useEffect(() => {
+    if (params.get('category')) setCat(params.get('category'));
+  }, [params]);
 
   const itemId = params.get('item');
   const open = itemId ? productById[itemId] : null;
@@ -68,6 +75,25 @@ export default function MenuBrowser() {
     setDiets([]);
     setSort('featured');
   };
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const cards = gsap.utils.toArray('[data-menu-card]');
+        if (!cards.length) return;
+        gsap.set(cards, { y: 18, autoAlpha: 0 });
+        ScrollTrigger.batch(cards, {
+          start: 'top 92%',
+          once: true,
+          onEnter: (batch) =>
+            gsap.to(batch, { y: 0, autoAlpha: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out', overwrite: true }),
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: resultsRef, dependencies: [cat, query, diets.join(','), sort] },
+  );
 
   return (
     <>
@@ -115,7 +141,7 @@ export default function MenuBrowser() {
         </div>
       </div>
 
-      <div className={`wrap ${styles.results}`} aria-live="polite">
+      <div ref={resultsRef} className={`wrap ${styles.results}`} aria-live="polite">
         {groups.length === 0 ? (
           <div className={styles.empty}>
             <p className="display-tight">Nothing matches that.</p>
@@ -137,7 +163,7 @@ export default function MenuBrowser() {
               </header>
               <ul role="list" className={styles.grid}>
                 {g.items.map((p) => (
-                  <li key={p.id}>
+                  <li key={p.id} data-menu-card>
                     <button type="button" className={styles.card} onClick={() => openItem(p.id)}>
                       <ProductImage product={p} sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 22vw" className={styles.img} />
                       <span className={styles.cardBody}>

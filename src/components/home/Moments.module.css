@@ -24,7 +24,16 @@
   overflow: hidden;
   background: var(--cocoa);
   transform-origin: 50% 0%;
-  will-change: transform, filter;
+  will-change: transform;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: #140705;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
 }
 
 .img {
@@ -53,4 +62,12 @@
 .text p {
   max-width: 44ch;
   font-weight: 560;
+}
+
+@media (max-width: 720px) {
+  .card {
+    top: calc(var(--header-h) + var(--i) * 8px);
+    height: calc(100svh - var(--header-h) - 36px);
+    margin-bottom: 4vh;
+  }
 }

@@ -30,7 +30,7 @@ export default function Process() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add('(min-width: 861px) and (prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({
           scrollTrigger: { trigger: '[data-track]', start: 'top 75%', end: 'bottom 45%', scrub: 0.6 },
         });
@@ -41,6 +41,20 @@ export default function Process() {
             { autoAlpha: 0, scale: 0.6, y: 20 },
             { autoAlpha: 1, scale: 1, y: 0, duration: 0.12, ease: 'back.out(2)' },
             0.08 + (i / (STEPS.length - 1)) * 0.82,
+          );
+        });
+      });
+      mm.add('(max-width: 860px) and (prefers-reduced-motion: no-preference)', () => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: '[data-track]', start: 'top 78%', end: 'bottom 58%', scrub: 0.6 },
+        });
+        tl.fromTo('[data-mobile-line]', { scaleY: 0 }, { scaleY: 1, ease: 'none', duration: 1 }, 0);
+        gsap.utils.toArray('[data-step]').forEach((el, i) => {
+          tl.fromTo(
+            el,
+            { autoAlpha: 0, scale: 0.72, x: -14 },
+            { autoAlpha: 1, scale: 1, x: 0, duration: 0.15, ease: 'back.out(1.8)' },
+            (i / (STEPS.length - 1)) * 0.82,
           );
         });
       });
@@ -63,6 +77,10 @@ export default function Process() {
             <path className={styles.ghost} d={PATH} />
             <path className={styles.line} d={PATH} pathLength="1" data-line />
           </svg>
+          <svg className={styles.mobileSvg} viewBox="0 0 24 400" preserveAspectRatio="none" aria-hidden="true">
+            <path className={styles.ghost} d="M12 0 L12 400" />
+          </svg>
+          <span className={styles.mobileLine} data-mobile-line aria-hidden="true" />
           <ol className={styles.steps}>
             {STEPS.map((s, i) => (
               <li

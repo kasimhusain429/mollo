@@ -22,6 +22,9 @@
   background: var(--milk);
   color: var(--cocoa);
 }
+.header[data-theme='dark'] .count[data-empty='true'] {
+  background: rgb(43 21 16 / 0.14);
+}
 .logo {
   transition: color 0.3s ease;
 }
@@ -176,7 +179,10 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(var(--header-h) + 24px) var(--gutter) 32px;
+  gap: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--header-h) + 24px) var(--gutter) calc(32px + env(safe-area-inset-bottom));
   background: var(--berry);
   color: var(--milk);
 }

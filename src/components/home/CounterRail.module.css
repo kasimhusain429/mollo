@@ -115,6 +115,9 @@
   .counter {
     grid-template-columns: 1fr;
   }
+  .intro {
+    padding-right: var(--gutter);
+  }
   .card {
     width: 72vw;
   }

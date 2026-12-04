@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { FULLSCREEN_VS, NOISE_GLSL, createGL, createProgram, prefersReducedMotion, qualityTier } from './gl';
+import { FRAGMENT_PRECISION, FULLSCREEN_VS, NOISE_GLSL, createGL, createProgram, prefersReducedMotion, qualityTier } from './gl';
 import { fieldState } from '@/lib/field';
 import styles from './CreamField.module.css';
 
@@ -9,7 +9,7 @@ const FRAG = `
 #ifdef GL_OES_standard_derivatives
 #extension GL_OES_standard_derivatives : enable
 #endif
-precision highp float;
+${FRAGMENT_PRECISION}
 varying vec2 vUv;
 uniform vec2 uRes;
 uniform float uTime;
@@ -25,12 +25,13 @@ ${NOISE_GLSL}
 float soft(vec2 p) { return snoise(p) * 0.66 + snoise(p * 2.03 + 7.1) * 0.34; }
 
 void main() {
-  float asp = uRes.x / uRes.y;
-  vec2 p = vec2(vUv.x * asp, vUv.y) * 0.62;
+  float minDim = max(1.0, min(uRes.x, uRes.y));
+  vec2 aspect = uRes / minDim;
+  vec2 p = vUv * aspect * 0.62;
   p.y -= uScroll;
 
-  // the cursor nudges the cream aside
-  vec2 m = vec2(uMouse.x * asp, uMouse.y) * 0.62;
+  // the cursor or touch nudges the cream aside
+  vec2 m = uMouse * aspect * 0.62;
   m.y -= uScroll;
   vec2 dm = p - m;
   // smooth push away from the pointer (no normalize, so no pinch under the cursor)
@@ -72,44 +73,62 @@ export default function CreamField() {
       canvas.dataset.fallback = 'true';
       return undefined;
     }
-    gl.getExtension('OES_standard_derivatives');
 
     let prog;
-    try {
+    let u;
+    const initProgram = () => {
+      gl.getExtension('OES_standard_derivatives');
       prog = createProgram(gl, FULLSCREEN_VS, FRAG);
+      u = prog.uniforms;
+    };
+
+    try {
+      initProgram();
     } catch (err) {
       console.warn('[CreamField] shader unavailable, using CSS fallback', err);
       canvas.dataset.fallback = 'true';
       return undefined;
     }
-    const { uniforms: u } = prog;
 
     const tier = qualityTier();
     const reduced = prefersReducedMotion();
-    const scale = tier === 0 ? 0.34 : 0.5;
-    const minFrameMs = tier === 0 ? 1000 / 30 : 0;
+    const scale = tier === 0 ? 0.42 : 0.5;
+    const idleFrameMs = tier === 0 ? 1000 / 30 : 0;
 
     const colors = fieldState.target.map((c) => [...c]);
     const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
     let visibleCount = 1;
+    let contextLost = false;
     let raf = 0;
     let last = performance.now();
     let lastDraw = 0;
     let time = Math.random() * 100;
+    let baseVh = Math.max(1, window.innerHeight);
 
     const resize = () => {
-      const w = Math.max(1, Math.round(window.innerWidth * scale));
-      const h = Math.max(1, Math.round(window.innerHeight * scale));
+      const cw = canvas.clientWidth || window.innerWidth;
+      const ch = canvas.clientHeight || window.innerHeight;
+      baseVh = Math.max(1, ch);
+      const w = Math.max(1, Math.round(cw * scale));
+      const h = Math.max(1, Math.round(ch * scale));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
-        gl.viewport(0, 0, w, h);
+        if (!contextLost) gl.viewport(0, 0, w, h);
       }
     };
 
-    const onMove = (e) => {
-      mouse.tx = e.clientX / window.innerWidth;
-      mouse.ty = 1 - e.clientY / window.innerHeight;
+    const setPointer = (x, y) => {
+      const cw = Math.max(1, window.innerWidth);
+      const ch = Math.max(1, window.innerHeight);
+      mouse.tx = Math.min(1, Math.max(0, x / cw));
+      mouse.ty = Math.min(1, Math.max(0, 1 - y / ch));
+    };
+
+    const onPointer = (e) => setPointer(e.clientX, e.clientY);
+    const onTouch = (e) => {
+      const t = e.touches?.[0];
+      if (t) setPointer(t.clientX, t.clientY);
     };
 
     const frame = (now) => {
@@ -118,12 +137,20 @@ export default function CreamField() {
       last = now;
       // colours keep easing even when hidden, so the field is right when it reappears
       const ease = 1 - Math.exp(-dt * 2.4);
+      let colorDelta = 0;
       for (let i = 0; i < 3; i += 1) {
-        for (let j = 0; j < 3; j += 1) colors[i][j] += (fieldState.target[i][j] - colors[i][j]) * ease;
+        for (let j = 0; j < 3; j += 1) {
+          const d = fieldState.target[i][j] - colors[i][j];
+          colors[i][j] += d * ease;
+          colorDelta = Math.max(colorDelta, Math.abs(d));
+        }
       }
       fieldState.stir = Math.max(0, fieldState.stir - dt * 0.6);
-      if (!visibleCount || document.hidden) return;
-      if (minFrameMs && now - lastDraw < minFrameMs) return;
+      if (contextLost || !visibleCount || document.hidden) return;
+
+      // Run full framerate on mobile while swirling or shifting palettes; save battery when calm
+      const isTransitioning = fieldState.stir > 0.02 || colorDelta > 0.004;
+      if (idleFrameMs && !isTransitioning && now - lastDraw < idleFrameMs) return;
       lastDraw = now;
 
       if (!reduced) time += dt;
@@ -136,13 +163,28 @@ export default function CreamField() {
       gl.uniform3fv(u.uC1, colors[1]);
       gl.uniform3fv(u.uC2, colors[2]);
       gl.uniform2f(u.uMouse, mouse.x, mouse.y);
-      gl.uniform1f(u.uScroll, (window.scrollY / window.innerHeight) * 0.12);
+      gl.uniform1f(u.uScroll, (window.scrollY / baseVh) * 0.12);
       gl.uniform1f(u.uStir, fieldState.stir);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
+    const onContextLost = (e) => {
+      e.preventDefault();
+      contextLost = true;
+    };
+    const onContextRestored = () => {
+      try {
+        initProgram();
+        contextLost = false;
+        resize();
+      } catch {
+        canvas.dataset.fallback = 'true';
+      }
+    };
+
     // only draw while at least one field-revealing section is on screen
     const seen = new Set();
+    const observed = new WeakSet();
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((en) => (en.isIntersecting ? seen.add(en.target) : seen.delete(en.target)));
@@ -150,14 +192,25 @@ export default function CreamField() {
       },
       { rootMargin: '10% 0px' },
     );
-    const observeAll = () => document.querySelectorAll('[data-field]').forEach((el) => io.observe(el));
+    const observeAll = () => {
+      document.querySelectorAll('[data-field]').forEach((el) => {
+        if (!observed.has(el)) {
+          observed.add(el);
+          io.observe(el);
+        }
+      });
+    };
     observeAll();
     const mo = new MutationObserver(observeAll);
     mo.observe(document.body, { childList: true, subtree: true });
 
     resize();
     window.addEventListener('resize', resize);
-    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('pointerdown', onPointer, { passive: true });
+    window.addEventListener('touchmove', onTouch, { passive: true });
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     canvas.dataset.ready = 'true';
     raf = requestAnimationFrame(frame);
 
@@ -166,7 +219,11 @@ export default function CreamField() {
       io.disconnect();
       mo.disconnect();
       window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('pointerdown', onPointer);
+      window.removeEventListener('touchmove', onTouch);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, []);

@@ -27,8 +27,8 @@ export default function ProductSheet({ product, onClose }) {
     const d = dialog.current;
     if (!d) return undefined;
     if (!d.open) d.showModal();
-    stop();
-    return () => start();
+    stop('product-sheet');
+    return () => start('product-sheet');
   }, [stop, start]);
 
   const line = useMemo(() => resolveLine({ productId: product.id, options, qty }), [product.id, options, qty]);

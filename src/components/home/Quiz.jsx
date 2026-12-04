@@ -9,6 +9,7 @@ import { money } from '@/lib/format';
 import { setField } from '@/lib/field';
 import { useCart } from '@/lib/cart';
 import { useFieldZone } from '@/lib/useFieldZone';
+import { prefersReducedMotion } from '@/components/gl/gl';
 import Render from '@/components/ui/Render';
 import styles from './Quiz.module.css';
 
@@ -85,7 +86,7 @@ export default function Quiz() {
   );
 
   const bounce = () => {
-    if (!card.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!card.current || prefersReducedMotion()) return;
     gsap.fromTo(card.current, { scaleY: 0.94, scaleX: 1.04 }, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1, 0.4)' });
   };
 
@@ -113,7 +114,8 @@ export default function Quiz() {
             className={styles.floater}
             data-floater
             data-d={f.d}
-            style={{ left: `${f.x}%`, top: `${f.y}%`, width: `${f.s}vw`, filter: f.d < 0.5 ? 'blur(3px)' : 'none', opacity: 0.5 + f.d * 0.4 }}
+            data-blur={f.d < 0.5 || undefined}
+            style={{ left: `${f.x}%`, top: `${f.y}%`, '--s': `${f.s}vw`, opacity: 0.5 + f.d * 0.4 }}
           >
             <Render src={f.src} alt="" sizes="10vw" loading="lazy" />
           </div>
@@ -141,7 +143,14 @@ export default function Quiz() {
                 ))}
               </div>
               {step > 0 && (
-                <button type="button" className={styles.back} onClick={() => setAnswers(answers.slice(0, -1))}>
+                <button
+                  type="button"
+                  className={styles.back}
+                  onClick={() => {
+                    setAnswers(answers.slice(0, -1));
+                    bounce();
+                  }}
+                >
                   Back
                 </button>
               )}

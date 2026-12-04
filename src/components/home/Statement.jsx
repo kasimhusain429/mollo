@@ -23,15 +23,17 @@ export default function Statement() {
 
       // place each card on the inside of a cylinder according to its distance from centre
       const bend = () => {
-        const mid = window.innerWidth / 2;
+        const w = window.innerWidth;
+        const mid = w / 2;
+        const mobile = w <= 720;
         cards.forEach((c) => {
           const r = c.getBoundingClientRect();
           const off = (r.left + r.width / 2 - mid) / mid; // -1 … 1 across the screen
           const k = gsap.utils.clamp(-1.6, 1.6, off);
           gsap.set(c, {
-            rotateY: -k * 30,
-            z: Math.abs(k) * 140,
-            y: Math.abs(k) * -12,
+            rotateY: -k * (mobile ? 22 : 30),
+            z: Math.abs(k) * (mobile ? 85 : 140),
+            y: Math.abs(k) * (mobile ? -8 : -12),
           });
         });
       };
@@ -62,15 +64,15 @@ export default function Statement() {
           },
         );
 
-        // the strip slides along while the section is pinned
+        // the strip slides along as you scroll, sweeping every card through the cylinder
         const slide = gsap.fromTo(
           track,
-          { xPercent: 12 },
+          { x: () => window.innerWidth * 0.08 },
           {
-            xPercent: -42,
+            x: () => -Math.max(0, track.scrollWidth - window.innerWidth * 0.92),
             ease: 'none',
             onUpdate: bend,
-            scrollTrigger: { trigger: '[data-arc]', start: 'top 85%', end: 'bottom top', scrub: 0.6 },
+            scrollTrigger: { trigger: '[data-arc]', start: 'top 85%', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true },
           },
         );
         bend();

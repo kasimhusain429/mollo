@@ -29,7 +29,7 @@ export default function Curtain({ ref }) {
       return new Promise((resolve) => {
         gsap.fromTo(
           sheet.current,
-          { yPercent: -112 },
+          { yPercent: -126 },
           { yPercent: 0, duration: 0.75, ease: 'power3.inOut', onComplete: resolve },
         );
       });
@@ -39,13 +39,13 @@ export default function Curtain({ ref }) {
       if (!el) return Promise.resolve();
       return new Promise((resolve) => {
         gsap.to(sheet.current, {
-          yPercent: 112,
+          yPercent: 126,
           duration: prefersReducedMotion() ? 0 : 0.85,
           delay: 0.08,
           ease: 'power3.inOut',
           onComplete: () => {
             el.dataset.active = 'false';
-            gsap.set(sheet.current, { yPercent: -112 });
+            gsap.set(sheet.current, { yPercent: -126 });
             resolve();
           },
         });

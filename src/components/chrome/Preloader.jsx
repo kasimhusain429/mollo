@@ -58,7 +58,7 @@ export default function Preloader() {
         },
       });
       out.to(el.querySelector('[data-row]'), { yPercent: -30, opacity: 0, duration: reduced ? 0 : 0.45, ease: 'power2.in' });
-      out.to(el, { yPercent: -118, duration: reduced ? 0 : 1, ease: 'power3.inOut' }, reduced ? 0 : 0.2);
+      out.to(el, { yPercent: -126, duration: reduced ? 0 : 1, ease: 'power3.inOut' }, reduced ? 0 : 0.2);
       // hero starts pouring while the sheet is still lifting
       out.call(markIntroDone, null, reduced ? 0 : 0.55);
     });
